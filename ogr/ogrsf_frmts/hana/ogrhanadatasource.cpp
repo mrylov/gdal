@@ -697,8 +697,13 @@ void OGRHanaDataSource::DetermineVersions()
 
     odbc::ResultSetRef rsVersion = stmt->executeQuery(sql);
     if (rsVersion->next())
-        cloudVersion_ =
-            HanaVersion::fromString(rsVersion->getString(1)->c_str());
+    {
+        auto version = rsVersion->getString(1);
+        if (version->find("-development") != std::string::npos)
+            cloudVersion_ = HanaVersion(std::numeric_limits<int>::max(), 0, 0);
+        else
+            cloudVersion_ = HanaVersion::fromString(version->c_str());
+    }
 
     rsVersion->close();
 }
