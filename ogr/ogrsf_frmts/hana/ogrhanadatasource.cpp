@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <vector>
@@ -419,6 +420,7 @@ CPLString FormatDefaultValue(const char *value, short dataType)
         case QGRHanaDataTypes::VarBinary:
         case QGRHanaDataTypes::LongVarBinary:
         case QGRHanaDataTypes::RealVector:
+        case QGRHanaDataTypes::HalfVector:
             return value;
         case QGRHanaDataTypes::Date:
         case QGRHanaDataTypes::TypeDate:
@@ -510,7 +512,8 @@ bool IsKnownDataType(short dataType)
            dataType == QGRHanaDataTypes::VarBinary ||
            dataType == QGRHanaDataTypes::LongVarBinary ||
            dataType == QGRHanaDataTypes::Geometry ||
-           dataType == QGRHanaDataTypes::RealVector;
+           dataType == QGRHanaDataTypes::RealVector ||
+           dataType == QGRHanaDataTypes::HalfVector;
 }
 
 }  // anonymous namespace

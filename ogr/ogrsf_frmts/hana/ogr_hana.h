@@ -104,6 +104,8 @@ class QGRHanaDataTypes
     static constexpr int Geometry = 29812;
     /// REAL_VECTOR value.
     static constexpr int RealVector = 29814;
+    /// HALF_VECTOR value.
+    static constexpr int HalfVector = 29815;
 };
 
 struct ColumnDefinition

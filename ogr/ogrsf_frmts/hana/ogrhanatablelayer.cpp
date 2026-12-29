@@ -271,6 +271,21 @@ ColumnTypeInfo ParseColumnTypeInfo(const CPLString &typeDef)
                 return {"", QGRHanaDataTypes::Unknown, 0, 0};
         }
     }
+    else if (cpl::equals_ci(typeName, "HALF_VECTOR"))
+    {
+        switch (typeSize.size())
+        {
+            case 0:
+                return {std::move(typeName), QGRHanaDataTypes::HalfVector, 1,
+                        0};
+            case 1:
+                return {std::move(typeName), QGRHanaDataTypes::HalfVector,
+                        typeSize[0], 0};
+            case 2:
+                incorrectFormatErr();
+                return {"", QGRHanaDataTypes::Unknown, 0, 0};
+        }
+    }
 
     CPLError(CE_Failure, CPLE_NotSupported, "Unknown column type '%s'.",
              typeName.c_str());
@@ -333,6 +348,7 @@ CPLString GetColumnDefinition(const ColumnTypeInfo &typeInfo)
         case QGRHanaDataTypes::VarBinary:
         case QGRHanaDataTypes::WLongVarChar:
         case QGRHanaDataTypes::RealVector:
+        case QGRHanaDataTypes::HalfVector:
             return (typeInfo.width == 0)
                        ? typeInfo.name
                        : CPLString().Printf("%s(%d)", typeInfo.name.c_str(),
@@ -402,6 +418,7 @@ void SetFieldDefn(OGRFieldDefn &field, const ColumnTypeInfo &typeInfo)
         case QGRHanaDataTypes::VarBinary:
         case QGRHanaDataTypes::LongVarBinary:
         case QGRHanaDataTypes::RealVector:
+        case QGRHanaDataTypes::HalfVector:
             field.SetType(OFTBinary);
             break;
         default:
@@ -807,6 +824,7 @@ OGRErr OGRHanaTableLayer::SetStatementParameters(
             case QGRHanaDataTypes::VarBinary:
             case QGRHanaDataTypes::LongVarBinary:
             case QGRHanaDataTypes::RealVector:
+            case QGRHanaDataTypes::HalfVector:
             {
                 Binary bin = featReader.GetFieldAsBinary(fieldIndex);
                 statement.setBytes(paramIndex, bin.data, bin.size);
@@ -1476,7 +1494,8 @@ OGRErr OGRHanaTableLayer::CreateField(const OGRFieldDefn *srsField,
     {
         if (IsArrayField(dstField.GetType()) ||
             columnTypeInfo.type == QGRHanaDataTypes::LongVarBinary ||
-            columnTypeInfo.type == QGRHanaDataTypes::RealVector)
+            columnTypeInfo.type == QGRHanaDataTypes::RealVector ||
+            columnTypeInfo.type == QGRHanaDataTypes::HalfVector)
         {
             CPLError(
                 CE_Failure, CPLE_NotSupported,

@@ -169,6 +169,15 @@ CreateFieldDefn(const AttributeColumnDescription &columnDesc)
                         : 4 * (columnDesc.precision + 1);
             setFieldSize = true;
             break;
+        case QGRHanaDataTypes::HalfVector:
+            ogrFieldType = OFTBinary;
+            // The .fvecs format is used for HALF_VECTOR with the dimension
+            // lying in the range [1,65000].
+            width = (columnDesc.precision == 0)
+                        ? 65000
+                        : 2 * (columnDesc.precision + 1);
+            setFieldSize = true;
+            break;
         default:
             break;
     }
@@ -627,6 +636,7 @@ OGRFeature *OGRHanaLayer::ReadFeature()
             case QGRHanaDataTypes::VarBinary:
             case QGRHanaDataTypes::LongVarBinary:
             case QGRHanaDataTypes::RealVector:
+            case QGRHanaDataTypes::HalfVector:
             {
                 std::size_t len = resultSet_->getBinaryLength(paramIndex);
                 if (len == 0)
