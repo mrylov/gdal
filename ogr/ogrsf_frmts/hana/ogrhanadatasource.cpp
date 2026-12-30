@@ -1510,7 +1510,8 @@ bool OGRHanaDataSource::ParseArrayFunctionsExist(const char *schemaName)
 {
     const char *sql =
         "SELECT COUNT(*) FROM FUNCTIONS WHERE SCHEMA_NAME = ? AND "
-        "FUNCTION_NAME LIKE 'OGR_PARSE_%_ARRAY'";
+        "FUNCTION_NAME LIKE 'OGR\\_PARSE\\_%\\_ARRAY' ESCAPE '\\'";
+
     odbc::PreparedStatementRef stmt = PrepareStatement(sql);
     stmt->setString(1, odbc::String(schemaName));
     odbc::ResultSetRef rsFunctions = stmt->executeQuery();
